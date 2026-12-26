@@ -58,6 +58,12 @@ for upstream_arch in x64 arm64; do
   url="https://github.com/pingdotgg/t3code/releases/download/${tag}/${name}"
   aria2c --quiet --max-tries=3 --retry-wait=3 -x 8 -s 8 -k 1M --dir "$work" --out "$name" "$url"
   printf '%s  %s\n' "${digest#sha256:}" "$work/$name" | sha256sum -c -
+  binary="t3-linux-${upstream_arch}/t3"
+  bsdtar -xf "$work/$name" -C "$work" "$binary"
+  [[ -f "$work/$binary" && -x "$work/$binary" ]] || {
+    echo "Missing executable $binary in $name" >&2
+    exit 1
+  }
   if [[ "$upstream_arch" == x64 ]]; then
     x64_sha=${digest#sha256:}
   else
